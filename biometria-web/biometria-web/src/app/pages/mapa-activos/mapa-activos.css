@@ -1,0 +1,469 @@
+/* =========================================
+   VARIABLES DE TEMA (CLARO Y OSCURO)
+   ========================================= */
+
+/* Modo claro (Intacto, tal como lo enviaste) */
+:host {
+  --bg-pagina: #f5f7fa;
+  --bg-tarjetas: #ffffff;
+  --texto-principal: #0f172a;
+  --texto-secundario: #64748b;
+  --borde: #e2e8f0;
+  
+  --card-border: #e2e8f0;
+  --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+
+  --color-marca: #6366f1;
+  --texto-marca: #ffffff;
+  --hover-tabla: #f8fafc;
+  --fondo-modal: rgba(0, 0, 0, 0.5);
+  --input-bg: #ffffff;
+  --bg-detalle: #f8fafc;
+  --bg-nfc-code: #e2e8f0;
+
+  --btn-main-bg: #6366f1;
+  --btn-main-txt: #ffffff;
+  --btn-main-border: #6366f1;
+  --btn-main-hover-bg: #4f46e5;
+  --btn-main-hover-txt: #ffffff;
+  --btn-main-shadow: none;
+  --btn-main-hover-shadow: none;
+
+  --btn-logout-bg: #fff1f2;
+  --btn-logout-txt: #e11d48;
+  --btn-logout-border: #fda4af;
+  --btn-logout-hover-bg: #fee2e2;
+  --btn-logout-hover-txt: #e11d48;
+  --btn-logout-hover-border: #e11d48;
+  --btn-logout-shadow: none;
+  --btn-logout-hover-shadow: none;
+
+  --bell-color: #64748b;
+  --badge-bg: #ef4444;
+  --badge-shadow: none;
+
+  --bg-blue: #eff6ff;
+  --txt-blue: #3b82f6;
+  --bg-green: #dcfce7;
+  --txt-green: #16a34a;
+  --bg-orange: #ffedd5;
+  --txt-orange: #ea580c;
+}
+
+/* Modo oscuro Minimalista (Corporativo, sin neón) */
+:host-context([data-theme="dark"]) {
+  --bg-pagina: #0f172a;
+  --bg-tarjetas: #1e293b;
+  --texto-principal: #f8fafc;
+  --texto-secundario: #94a3b8;
+  --borde: #334155;
+  
+  --card-border: #334155; 
+  --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+
+  --color-marca: #6366f1;
+  --texto-marca: #ffffff;
+  --hover-tabla: #334155;
+  --fondo-modal: rgba(15, 23, 42, 0.85);
+  --input-bg: #0f172a;
+  --bg-detalle: rgba(255, 255, 255, 0.02);
+  --bg-nfc-code: rgba(255, 255, 255, 0.05);
+
+  --btn-main-bg: #6366f1;
+  --btn-main-txt: #ffffff;
+  --btn-main-border: #6366f1;
+  --btn-main-hover-bg: #4f46e5;
+  --btn-main-hover-txt: #ffffff;
+  --btn-main-shadow: none;
+  --btn-main-hover-shadow: none;
+
+  --btn-logout-bg: transparent;
+  --btn-logout-txt: #fb7185;
+  --btn-logout-border: #fb7185;
+  --btn-logout-hover-bg: #fb7185;
+  --btn-logout-hover-txt: #ffffff;
+  --btn-logout-hover-border: #fb7185;
+  --btn-logout-shadow: none;
+  --btn-logout-hover-shadow: none;
+
+  --bell-color: #94a3b8;
+  --badge-bg: #ef4444;
+  --badge-shadow: none;
+
+  --bg-blue: rgba(59, 130, 246, 0.15);
+  --txt-blue: #60a5fa;
+  --bg-green: rgba(34, 197, 94, 0.15);
+  --txt-green: #4ade80;
+  --bg-orange: rgba(249, 115, 22, 0.15);
+  --txt-orange: #fb923c;
+}
+
+/* ESTRUCTURA PRINCIPAL*/
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--bg-pagina);
+  color: var(--texto-principal);
+  font-family: 'Inter', sans-serif;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+.page-wrapper {
+  min-height: 100vh;
+  background: var(--bg-pagina);
+  transition: background 0.4s ease;
+}
+
+/* TOPBAR Y NOTIFICACIONES */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 32px;
+  background: var(--bg-tarjetas);
+  border-bottom: 1px solid var(--borde);
+  margin-bottom: 32px;
+  transition: all 0.4s ease;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar-left h1 {
+  font-size: 24px;
+  color: var(--texto-principal);
+  margin: 0 0 4px 0;
+  transition: color 0.4s ease;
+}
+
+.subtitle {
+  color: var(--texto-secundario);
+  font-size: 14px;
+  display: block;
+  transition: color 0.4s ease;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+/* BOTÓN CERRAR SESIÓN */
+.btn-logout {
+  background-color: var(--btn-logout-bg);
+  color: var(--btn-logout-txt);
+  border: 1.5px solid var(--btn-logout-border);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--btn-logout-shadow);
+}
+
+.btn-logout:hover {
+  background-color: var(--btn-logout-hover-bg);
+  border-color: var(--btn-logout-hover-border);
+  color: var(--btn-logout-hover-txt);
+  box-shadow: var(--btn-logout-hover-shadow);
+}
+
+/* Camapana y Dropdown de notificaciones */
+.notifications-container {
+  position: relative;
+}
+
+.btn-bell {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  position: relative;
+  padding: 4px;
+  color: var(--bell-color);
+  transition: all 0.3s ease;
+}
+
+.btn-bell:hover {
+  transform: scale(1.1);
+}
+
+.badge-red {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  background: var(--badge-bg);
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--badge-shadow);
+}
+
+.notifications-dropdown {
+  position: absolute;
+  top: 45px;
+  right: -60px;
+  width: 320px;
+  background: var(--bg-tarjetas);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--card-border);
+  z-index: 1000;
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+
+.dropdown-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--borde);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-pagina);
+}
+
+.dropdown-header h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--texto-principal);
+  margin: 0;
+}
+
+.btn-clear {
+  background: none;
+  border: none;
+  color: #6366f1;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-clear:hover {
+  text-decoration: underline;
+}
+
+.dropdown-body {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--borde);
+  transition: background 0.2s;
+  text-align: left;
+}
+
+.notification-item.unread {
+  background: var(--bg-blue);
+  border-left: 3px solid var(--txt-blue);
+}
+
+.notification-item:hover {
+  background: var(--hover-tabla);
+}
+
+.notif-icon {
+  font-size: 20px;
+}
+
+.notif-content {
+  flex: 1;
+}
+
+.notif-text {
+  font-size: 13px;
+  color: var(--texto-principal);
+  margin: 0 0 4px 0;
+  line-height: 1.4;
+}
+
+.notif-time {
+  font-size: 11px;
+  color: var(--texto-secundario);
+  font-weight: 500;
+}
+
+.notification-empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--texto-secundario);
+  font-size: 14px;
+}
+
+/* MAPA Y PANEL LATERAL */ 
+.main-content {
+  padding: 0 32px 32px 32px;
+  height: calc(100vh - 120px);
+}
+
+.map-layout {
+  display: flex;
+  gap: 24px;
+  height: 100%;
+}
+
+.map-container {
+  flex: 1;
+  height: 100%;
+  min-height: 500px;
+  border-radius: 16px;
+  z-index: 1;
+  background: var(--bg-tarjetas);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  transition: all 0.4s ease;
+}
+
+.details-panel {
+  width: 380px;
+  background: var(--bg-tarjetas);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  transition: all 0.4s ease;
+}
+
+.leyenda-mapa {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--borde);
+  justify-content: center;
+}
+
+.leyenda-item {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--texto-secundario);
+  font-weight: 500;
+}
+
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.dot.green {
+  background: #16a34a;
+}
+
+.dot.orange {
+  background: #ea580c;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--texto-secundario);
+  margin-top: 50px;
+  font-size: 15px;
+}
+
+.store-info h3 {
+  font-size: 20px;
+  color: var(--texto-principal);
+  margin-bottom: 8px;
+  transition: color 0.4s ease;
+}
+
+.address {
+  color: var(--texto-secundario);
+  font-size: 14px;
+}
+
+.store-info h4 {
+  color: var(--texto-principal);
+  margin-bottom: 16px;
+  font-size: 16px;
+  transition: color 0.4s ease;
+}
+
+.assets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Tarjeta interna */
+.asset-card {
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--bg-detalle);
+  transition: all 0.4s ease;
+}
+
+.asset-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.asset-header strong {
+  color: var(--texto-principal);
+  font-size: 15px;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge.green {
+  background: var(--bg-green);
+  color: var(--txt-green);
+}
+
+.badge.orange {
+  background: var(--bg-orange);
+  color: var(--txt-orange);
+}
+
+.nfc-code {
+  font-size: 13px;
+  color: var(--texto-secundario);
+  margin-top: 12px;
+}
+
+.nfc-code code {
+  background: var(--bg-nfc-code);
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--texto-principal);
+  font-family: monospace;
+  font-weight: 600;
+  transition: all 0.4s ease;
+}

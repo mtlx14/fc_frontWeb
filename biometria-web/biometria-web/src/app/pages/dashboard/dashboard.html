@@ -1,0 +1,221 @@
+<div class="dashboard-wrapper" style="margin-left: 260px;">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <div>
+        <h1>Dashboard y Reportes</h1>
+        <span class="subtitle">Panel de Administración</span>
+      </div>
+    </div>
+    
+    <div class="topbar-right">
+      <div class="notifications-container">
+        <button class="btn-bell" (click)="toggleNotificaciones()">
+          🔔
+          <span class="badge-red" *ngIf="notificacionesNoLeidas > 0">{{ notificacionesNoLeidas }}</span>
+        </button>
+
+        <div class="notifications-dropdown" *ngIf="mostrarNotificaciones">
+          <div class="dropdown-header">
+            <h4>Notificaciones</h4>
+            <button class="btn-clear" (click)="marcarComoLeidas()">Marcar leídas</button>
+          </div>
+          <div class="dropdown-body">
+            <div class="notification-item" *ngFor="let notif of notificaciones" [class.unread]="!notif.leida">
+              <div class="notif-icon">{{ notif.icono }}</div>
+              <div class="notif-content">
+                <p class="notif-text">{{ notif.mensaje }}</p>
+                <span class="notif-time">{{ notif.tiempo }}</span>
+              </div>
+            </div>
+            <div class="notification-empty" *ngIf="notificaciones.length === 0">
+              No tienes notificaciones nuevas
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-logout" (click)="cerrarSesion()">↪ Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <div class="section-header">
+      <div>
+        <h2>Tablero de Métricas - KPI</h2>
+        <p>Visualización en tiempo real del rendimiento de activos</p>
+      </div>
+      <button class="btn-report" (click)="generarInforme()">📋 Generar Informe</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon purple">⬡</div>
+          <span class="kpi-badge {{ totalActivos > 0 ? 'green' : 'gray' }}">0%</span> </div>
+        <span class="kpi-label">Total Activos</span>
+        <span class="kpi-value">{{ totalActivos }}</span> </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon green">📈</div>
+          <span class="kpi-badge {{ operativosCount > 0 ? 'green' : 'gray' }}">0%</span>
+        </div>
+        <span class="kpi-label">Operativos</span>
+        <span class="kpi-value">{{ operativosCount }}</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon blue">👥</div>
+          <span class="kpi-badge gray">0%</span>
+        </div>
+        <span class="kpi-label">Usuarios Sistema</span>
+        <span class="kpi-value">{{ usuariosSistemaCount }}</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon yellow">⚡</div>
+          <span class="kpi-badge gray">0%</span>
+        </div>
+        <span class="kpi-label">Escaneos NFC Mes</span>
+        <span class="kpi-value">{{ escaneosMesString }}</span>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon orange">🔧</div>
+          <span class="kpi-badge {{ enMantenimientoCount > 0 ? 'orange' : 'gray' }}">0%</span>
+        </div>
+        <span class="kpi-label">En Mantenimiento</span>
+        <span class="kpi-value">{{ enMantenimientoCount }}</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon cyan">🕐</div>
+          <span class="kpi-badge gray">0%</span>
+        </div>
+        <span class="kpi-label">Tiempo Prom. Respuesta</span>
+        <span class="kpi-value">{{ tiempoRespuestaString }}</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon teal">👷</div>
+          <span class="kpi-badge gray">0%</span>
+        </div>
+        <span class="kpi-label">Técnicos Activos</span>
+        <span class="kpi-value">{{ tecnicosActivosCount }}</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-icon lime">📊</div>
+          <span class="kpi-badge gray">0%</span>
+        </div>
+        <span class="kpi-label">Disponibilidad Sistema</span>
+        <span class="kpi-value">{{ disponibilidadString }}</span>
+      </div>
+    </div>
+    
+    <div class="table-card">
+      <div class="table-header">
+        <div>
+          <h3>Activos Registrados</h3>
+          <p>Listado de activos monitoreados con NFC</p>
+        </div>
+        <button class="btn-outline" (click)="abrirModalActivos()">↗ Ver Todos los Activos</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID ACTIVO</th>
+            <th>NOMBRE</th>
+            <th>TIPO</th>
+            <th>COMUNA</th>
+            <th>ESTADO</th>
+            <th>TAG NFC</th>
+            <th>ÚLTIMO ESCANEO</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of activosPagina">
+            <td class="id-link">{{ a.id }}</td>
+            <td>{{ a.nombre }}</td>
+            <td>{{ a.tipo }}</td>
+            <td>📍 {{ a.comuna }}</td>
+            <td><span class="badge {{ obtenerClaseColor(a.estado) }}">
+              {{ obtenerIconoEstado(a.estado) }} {{ a.estado }}
+            </span></td>
+            <td>⬡ {{ a.nfc }}</td>
+            <td>{{ a.escaneo }}</td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <div class="table-empty" *ngIf="activos.length === 0">
+        <p>No hay activos registrados en el sistema.</p>
+      </div>
+
+      <div class="pagination-container">
+        <span class="pagination-info">Mostrando {{ activosPagina.length }} de {{ activos.length }} activos totales</span>
+        <div class="pagination-controls">
+          <button class="btn-page" (click)="paginaAnterior()" [disabled]="activos.length === 0 || paginaActual === 1">‹</button>
+          <span class="page-number">Página {{ paginaActual }} de {{ totalPaginas }}</span>
+          <button class="btn-page" (click)="paginaSiguiente()" [disabled]="activos.length === 0 || paginaActual === totalPaginas">›</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+ </div>
+
+ <div class="modal-overlay" *ngIf="mostrarModalActivos">
+  <div class="modal-grande">
+    <div class="modal-header">
+      <div style="width: 100%;">
+        <h3>Todos los Activos</h3>
+        <p>Lista completa de activos registrados</p>
+        <div class="modal-filters">
+          <input type="text" placeholder="🔍 Buscar por nombre, ID o tienda..." class="modal-search" [(ngModel)]="busquedaModal" />
+          <select class="modal-select" [(ngModel)]="filtroEstadoModal">
+            <option value="">Todos los Estados</option>
+            <option value="Operativo">✔ Operativos</option>
+            <option value="Mantenimiento">🔧 Mantenimiento</option>
+            <option value="Inactivo">❌ Inactivos</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-cerrar" (click)="cerrarModalActivos()">✕</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID ACTIVO</th>
+          <th>NOMBRE</th>
+          <th>TIPO</th>
+          <th>COMUNA</th>
+          <th>ESTADO</th>
+          <th>TAG NFC</th>
+          <th>ÚLTIMO ESCANEO</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let a of activosFiltradosModal">
+          <td class="id-link">{{ a.id }}</td>
+          <td>{{ a.nombre }}</td>
+          <td>{{ a.tipo }}</td>
+          <td>📍 {{ a.comuna }}</td>
+          <td><span class="badge {{ obtenerClaseColor(a.estado) }}">
+            {{ obtenerIconoEstado(a.estado) }} {{ a.estado }}
+          </span></td>
+          <td>⬡ {{ a.nfc }}</td>
+          <td>{{ a.escaneo }}</td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <div class="table-empty table-empty-modal" *ngIf="activosFiltradosModal.length === 0">
+      <p>No se encontraron activos con esos filtros.</p>
+    </div>
+  </div>
+</div>

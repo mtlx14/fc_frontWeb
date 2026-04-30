@@ -1,0 +1,92 @@
+<div class="dashboard-wrapper" style="margin-left: 260px;">
+  
+  <header class="topbar">
+    <div class="topbar-left">
+      <div>
+        <h1>Mapa de Activos</h1>
+        <span class="subtitle">Ubicación en tiempo real</span>
+      </div>
+    </div>
+    
+    <div class="topbar-right">
+      
+      <div class="notifications-container">
+        <button class="btn-bell" (click)="toggleNotificaciones()">
+          🔔
+          <span class="badge-red" *ngIf="notificacionesNoLeidas > 0">
+            {{ notificacionesNoLeidas }}
+          </span>
+        </button>
+
+        <div class="notifications-dropdown" *ngIf="mostrarNotificaciones">
+          <div class="dropdown-header">
+            <h4>Notificaciones</h4>
+            <button class="btn-clear" (click)="marcarComoLeidas()">Marcar leídas</button>
+          </div>
+          <div class="dropdown-body">
+            <div class="notification-item" *ngFor="let notif of notificaciones" [class.unread]="!notif.leida">
+              <div class="notif-icon">{{ notif.icono }}</div>
+              <div class="notif-content">
+                <p class="notif-text">{{ notif.mensaje }}</p>
+                <span class="notif-time">{{ notif.tiempo }}</span>
+              </div>
+            </div>
+            <div class="notification-empty" *ngIf="notificaciones.length === 0">
+              No tienes notificaciones nuevas
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-logout" (click)="cerrarSesion()">↪ Cerrar Sesión</button>
+      
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="map-layout">
+      <div id="map" class="map-container"></div>
+
+      <aside class="details-panel">
+        
+        <div class="leyenda-mapa">
+          <div class="leyenda-item">
+            <span class="dot green"></span> Operativo
+          </div>
+          <div class="leyenda-item">
+            <span class="dot orange"></span> En Mantenimiento
+          </div>
+        </div>
+        
+        <div *ngIf="!tiendaSeleccionada" class="empty-state">
+          <p>Selecciona un local en el mapa para ver sus activos (coolers).</p>
+        </div>
+
+        <div *ngIf="tiendaSeleccionada" class="store-info">
+          <h3>{{ tiendaSeleccionada.name }}</h3>
+          <p class="address">📍 {{ tiendaSeleccionada.address }}</p>
+          
+          <hr style="margin: 16px 0; border: 0; border-top: 1px solid #e2e8f0;">
+          
+          <h4>Activos Asignados</h4>
+          
+          <div class="assets-list">
+            <div class="asset-card" *ngFor="let cooler of tiendaSeleccionada.assets">
+              <div class="asset-header">
+                <span class="badge" [ngClass]="cooler.status === 'Operativo' ? 'green' : 'orange'">
+                  {{ cooler.status }}
+                </span>
+                <strong>{{ cooler.model }}</strong>
+              </div>
+              <p class="nfc-code">Tag NFC: <code>{{ cooler.nfcId }}</code></p>
+            </div>
+            
+            <div *ngIf="!tiendaSeleccionada.assets || tiendaSeleccionada.assets.length === 0">
+              <p style="color: #94a3b8; font-size: 14px;">No hay coolers registrados en esta ubicación.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>

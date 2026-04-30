@@ -1,0 +1,400 @@
+<div class="page-wrapper" style="margin-left: 260px;">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <div>
+        <h1>Gestión de Activos</h1>
+        <span class="subtitle">Panel de Administración</span>
+      </div>
+    </div>
+    
+    <div class="topbar-right">
+      <div class="notifications-container">
+        <button class="btn-bell" (click)="toggleNotificaciones()">
+          🔔
+          <span class="badge-red" *ngIf="notificacionesNoLeidas > 0">{{ notificacionesNoLeidas }}</span>
+        </button>
+
+        <div class="notifications-dropdown" *ngIf="mostrarNotificaciones">
+          <div class="dropdown-header">
+            <h4>Notificaciones</h4>
+            <button class="btn-clear" (click)="marcarComoLeidas()">Marcar leídas</button>
+          </div>
+          <div class="dropdown-body">
+            <div class="notification-item" *ngFor="let notif of notificaciones" [class.unread]="!notif.leida">
+              <div class="notif-icon">{{ notif.icono }}</div>
+              <div class="notif-content">
+                <p class="notif-text">{{ notif.mensaje }}</p>
+                <span class="notif-time">{{ notif.tiempo }}</span>
+              </div>
+            </div>
+            <div class="notification-empty" *ngIf="notificaciones.length === 0">
+              No tienes notificaciones nuevas
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-logout" (click)="cerrarSesion()">↪ Cerrar Sesión</button>
+    </div>
+  </header>
+  <main class="main-content">
+
+    <div class="section-header">
+      <div>
+        <h2>Inventario de Máquinas</h2>
+        <p>Administra el inventario de congeladoras y sus tags NFC</p>
+      </div>
+      <button class="btn-nuevo" (click)="abrirModalNuevo()">+ Registrar Nuevo Activo</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">❄️</div>
+        <div>
+          <span class="stat-value">{{ activos.length }}</span>
+          <span class="stat-label">Total Activos</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✔</div>
+        <div>
+          <span class="stat-value">{{ totalOperativos }}</span>
+          <span class="stat-label">Operativos</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">🔧</div>
+        <div>
+          <span class="stat-value">{{ totalMantenimiento }}</span>
+          <span class="stat-label">En Mantenimiento</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">⬡</div>
+        <div>
+          <span class="stat-value">{{ activos.length }}</span>
+          <span class="stat-label">Tags NFC Asignados</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <input type="text" placeholder="🔍 Buscar activo..." class="search-input" [(ngModel)]="busqueda" />
+      
+      <div class="filter-checkbox" style="display: flex; align-items: center; gap: 8px; margin-left: 10px;">
+        <input type="checkbox" id="verBajas" [(ngModel)]="verDadosDeBaja" (change)="cargarActivosDesdeBackend()">
+        <label for="verBajas" style="font-size: 14px; color: #4b5563; cursor: pointer;">Ver dados de baja</label>
+      </div>
+
+      <button class="btn-historial-global" (click)="abrirHistorialGlobal()" title="Ver historial de todos los equipos">Historial Global📋</button>
+      
+      <select class="filter-select" [(ngModel)]="filtroEstado" title="Filtrar por estado del activo">
+        <option value="">Todos los estados</option>
+        <option>Operativo</option>
+        <option>Mantenimiento</option>
+        <option *ngIf="verDadosDeBaja">Dado de Baja</option>
+      </select>
+      <select class="filter-select" [(ngModel)]="filtroTipo" title="Filtrar por tipo de activo">
+        <option value="">Todos los tipos</option>
+        <option>Congeladora</option>
+        <option>Freezer Premium</option>
+      </select>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>NOMBRE</th>
+            <th>TIPO</th>
+            <th>TIENDA</th>
+            <th>COMUNA</th>
+            <th>ESTADO</th>
+            <th>TAG NFC</th>
+            <th>ÚLTIMO ESCANEO</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of activosPagina; let i = index" [ngStyle]="{'opacity': a.estado === 'Dado de Baja' ? '0.6' : '1'}">
+            <td class="id-link">{{ a.id }}</td>
+            <td>{{ a.nombre }}</td>
+            <td>{{ a.tipo }}</td>
+            <td>{{ a.tiendaNombre }}</td>
+            <td>📍 {{ a.comuna }}</td>
+            <td>
+              <span class="badge {{ estadoClass(a.estado) }}">
+                {{ obtenerIconoEstado(a.estado) }} {{ a.estado }}
+              </span>
+            </td>
+            <td>⬡ {{ a.nfc }}</td>
+            <td>{{ a.escaneo }}</td>
+            <td class="actions">
+              <button *ngIf="a.estado === 'Dado de Baja'" class="btn-restore" (click)="restaurarActivo(a)" title="Reactivar equipo" style="background:none; border:none; cursor:pointer; font-size:16px;">♻️</button>
+              
+              <button *ngIf="a.estado !== 'Dado de Baja'" class="btn-history" (click)="abrirHistorialEspecifico(a)" title="Ver Historial">📄</button>
+              <button *ngIf="a.estado !== 'Dado de Baja'" class="btn-edit" (click)="abrirModalEditar(a)" title="Editar activo">✏</button>
+              <button *ngIf="a.estado !== 'Dado de Baja'" class="btn-nfc" (click)="abrirModalNFC(a)" title="Desvincular NFC">⬡</button>
+              <button *ngIf="a.estado !== 'Dado de Baja'" class="btn-delete" (click)="darDeBaja(a)" title="Dar de baja">🗑</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="table-footer">
+        <span>Mostrando {{ activosPagina.length }} de {{ activosFiltrados.length }} activos</span>
+        <div class="pagination">
+          <button (click)="paginaAnterior()">‹</button>
+          <span>Página {{ paginaActual }} de {{ totalPaginas }}</span>
+          <button (click)="paginaSiguiente()">›</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="modal-overlay" *ngIf="mostrarModalNuevo">
+  <div class="modal">
+    <h3>Registrar Nuevo Activo</h3>
+    <p>Ingresa los datos de la nueva congeladora</p>
+
+    <div class="form-group" *ngIf="esSuperAdmin">
+      <label>Asignar Empresa (Tenant) *</label>
+      <select [(ngModel)]="nuevoActivo.empresa" title="Seleccionar empresa">
+        <option value="">Selecciona una empresa</option>
+        <option *ngFor="let emp of empresasDisponibles" [value]="emp.id">
+          {{ emp.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Número de Serie *</label>
+      <input type="text" placeholder="Ej: SN-12345678" [(ngModel)]="nuevoActivo.serie" />
+    </div>
+
+    <div class="form-group">
+      <label>Nombre del activo *</label>
+      <input type="text" placeholder="Ej: Congeladora Bresler FRZ-450" [(ngModel)]="nuevoActivo.nombre" />
+    </div>
+    <div class="form-group">
+      <label>Tipo *</label>
+      <select [(ngModel)]="nuevoActivo.tipo" title="Seleccionar tipo de activo">
+        <option value="">Seleccionar tipo</option>
+        <option>Congeladora</option>
+        <option>Freezer Premium</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label style="display: flex; justify-content: space-between; align-items: center;">
+        Tienda asignada *
+        <button (click)="abrirModalNuevaTienda()" type="button" style="background: none; border: none; color: #6366f1; cursor: pointer; font-size: 12px; font-weight: 600;">+ Nueva Tienda</button>
+      </label>
+      <select [(ngModel)]="nuevoActivo.tienda" title="Seleccionar tienda">
+        <option value="">Seleccionar tienda</option>
+        <option *ngFor="let tienda of tiendasDisponibles" [value]="tienda.id">
+          {{ tienda.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>ID Tag NFC</label>
+      <input type="text" placeholder="Ej: NFC-8A3D21 (opcional)" [(ngModel)]="nuevoActivo.nfc" />
+    </div>
+    <div class="form-group">
+      <label>Estado inicial</label>
+      <select [(ngModel)]="nuevoActivo.estado" title="Seleccionar estado inicial del activo">
+        <option>Operativo</option>
+        <option>Mantenimiento</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancelar" (click)="cerrarModalNuevo()">Cancelar</button>
+      <button class="btn-guardar" (click)="guardarActivo()">Registrar Activo</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="mostrarModalNuevaTienda" style="z-index: 99999;">
+  <div class="modal">
+    <h3>Crear Nueva Tienda</h3>
+    <p>Añade un punto de venta para asignar activos.</p>
+
+    <div class="form-group" *ngIf="esSuperAdmin">
+      <label>Empresa Dueña (Tenant) *</label>
+      <select [(ngModel)]="nuevaTienda.empresa" title="Seleccionar empresa">
+        <option value="">Selecciona una empresa</option>
+        <option *ngFor="let emp of empresasDisponibles" [value]="emp.id">
+          {{ emp.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Nombre de la Tienda *</label>
+      <input type="text" placeholder="Ej: Minimarket La Nonita" [(ngModel)]="nuevaTienda.nombre" />
+    </div>
+
+    <div class="form-group">
+      <label>Dirección exacta *</label>
+      <input type="text" placeholder="Ej: Av. Las Condes 1234, Local 5" [(ngModel)]="nuevaTienda.direccion" />
+    </div>
+
+    <div class="form-group">
+      <label>Comuna *</label>
+      <input type="text" placeholder="Ej: Las Condes" [(ngModel)]="nuevaTienda.comuna" />
+    </div>
+
+    <div class="form-group">
+      <label>Ciudad *</label>
+      <input type="text" [(ngModel)]="nuevaTienda.ciudad" placeholder="Ej: Santiago" />
+    </div>
+
+    <div class="form-group">
+      <label>Región *</label>
+      <select [(ngModel)]="nuevaTienda.region" title="Seleccionar región">
+        <option value="">Selecciona una región</option>
+        <option value="Arica y Parinacota">Región de Arica y Parinacota</option>
+        <option value="Tarapacá">Región de Tarapacá</option>
+        <option value="Antofagasta">Región de Antofagasta</option>
+        <option value="Atacama">Región de Atacama</option>
+        <option value="Coquimbo">Región de Coquimbo</option>
+        <option value="Valparaíso">Región de Valparaíso</option>
+        <option value="Metropolitana">Región Metropolitana de Santiago</option>
+        <option value="O'Higgins">Región de O'Higgins</option>
+        <option value="Maule">Región del Maule</option>
+        <option value="Ñuble">Región de Ñuble</option>
+        <option value="Biobío">Región del Biobío</option>
+        <option value="La Araucanía">Región de La Araucanía</option>
+        <option value="Los Ríos">Región de Los Ríos</option>
+        <option value="Los Lagos">Región de Los Lagos</option>
+        <option value="Aysén">Región de Aysén</option>
+        <option value="Magallanes">Región de Magallanes</option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancelar" (click)="cerrarModalNuevaTienda()">Volver</button>
+      <button class="btn-guardar" (click)="guardarTienda()">Crear Tienda</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="mostrarModalEditar && activoEditando">
+  <div class="modal">
+    <h3>Editar Activo</h3>
+    <p>Modifica los datos del activo {{ activoEditando.id }}</p>
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text" placeholder="Ej: Congeladora Bresler FRZ-450" [(ngModel)]="activoEditando.nombre" />
+    </div>
+    <div class="form-group">
+      <label>Tipo</label>
+      <select [(ngModel)]="activoEditando.tipo" title="Seleccionar tipo de activo">
+        <option>Congeladora</option>
+        <option>Freezer Premium</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Tienda</label>
+      <select [(ngModel)]="activoEditando.tienda" title="Seleccionar tienda">
+        <option value="">Seleccionar tienda</option>
+        <option *ngFor="let tienda of tiendasDisponibles" [value]="tienda.id">
+          {{ tienda.nombre }}
+        </option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Estado</label>
+      <select [(ngModel)]="activoEditando.estado" title="Seleccionar estado del activo">
+        <option>Operativo</option>
+        <option>Mantenimiento</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancelar" (click)="cerrarModalEditar()">Cancelar</button>
+      <button class="btn-guardar" (click)="guardarEdicion()">Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="mostrarModalNFC && activoNFC">
+  <div class="modal">
+    <h3>Desvincular Tag NFC</h3>
+    <p>Estás a punto de desvincular el tag NFC del activo <b>{{ activoNFC.id }}</b></p>
+    <div class="nfc-info">
+      <div class="nfc-icon">⬡</div>
+      <div>
+        <span class="nfc-id">{{ activoNFC.nfc }}</span>
+        <span class="nfc-desc">Este tag quedará disponible para ser reasignado a otro activo</span>
+      </div>
+    </div>
+    <p class="warning-text">⚠️ Esta acción limpiará el ID del tag en la base de datos. El técnico deberá vincular un nuevo tag físicamente en terreno.</p>
+    <div class="modal-actions">
+      <button class="btn-cancelar" (click)="cerrarModalNFC()">Cancelar</button>
+      <button class="btn-desvincular" (click)="desvincularNFC()">Desvincular Tag</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="mostrarHistorialGlobal">
+  <div class="modal" style="max-width: 600px;">
+    <h3>📋 Historial Global de Escaneos</h3>
+    <p>Registro de actividad reciente de todos los equipos de la flota.</p>
+    <div style="max-height: 300px; overflow-y: auto; margin-top: 15px; border: 1px solid #e5e7eb; border-radius: 8px;">
+      <table style="width: 100%; text-align: left; border-collapse: collapse; font-size: 0.9rem;">
+        <thead style="background-color: #f9fafb;">
+          <tr>
+            <th style="padding: 10px; border-bottom: 1px solid #e5e7eb;">Fecha / Hora</th>
+            <th style="padding: 10px; border-bottom: 1px solid #e5e7eb;">Equipo</th>
+            <th style="padding: 10px; border-bottom: 1px solid #e5e7eb;">Técnico</th>
+            <th style="padding: 10px; border-bottom: 1px solid #e5e7eb;">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let h of datosHistorial" style="border-bottom: 1px solid #f3f4f6;">
+            <td style="padding: 10px;">{{ h.fecha }}</td>
+            <td style="padding: 10px; font-weight: bold; color: #4f46e5;">{{ h.equipo }}</td>
+            <td style="padding: 10px;">{{ h.tecnico }}</td>
+            <td style="padding: 10px;">{{ h.accion }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-actions" style="margin-top: 20px;">
+      <button class="btn-cancelar" (click)="cerrarHistorialGlobal()">Cerrar Historial</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="mostrarHistorialEspecifico && activoHistorial">
+  <div class="modal">
+    <h3>🕒 Historial: {{ activoHistorial.id }}</h3>
+    <p>Línea de tiempo de escaneos para <b>{{ activoHistorial.nombre }}</b></p>
+    
+    <div style="margin: 20px 0 20px 10px; border-left: 2px solid #6366f1; padding-left: 15px;">
+      <div *ngFor="let h of datosHistorial" style="margin-bottom: 15px; position: relative;">
+        <div style="position: absolute; left: -21px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background-color: #6366f1;"></div>
+        <div style="font-size: 0.85rem; color: #6b7280;">{{ h.fecha }}</div>
+        <div style="font-weight: bold; color: #1f2937; margin-top: 2px;">{{ h.accion }}</div>
+        <div style="font-size: 0.9rem; color: #4b5563;">Registrado por: {{ h.tecnico }}</div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancelar" (click)="cerrarHistorialEspecifico()">Volver a la tabla</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-notification" [ngClass]="{'show': toastActivo, 'error': toastEsError}">
+  <div class="toast-icon">
+    <span *ngIf="!toastEsError">✔</span>
+    <span *ngIf="toastEsError">✖</span>
+  </div>
+  <div class="toast-text">{{ toastMensaje }}</div>
+</div>

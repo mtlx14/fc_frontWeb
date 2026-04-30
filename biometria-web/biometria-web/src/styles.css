@@ -1,0 +1,163 @@
+/*  RESET Y FUENTE ORIGINAL */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-global);
+  transition: background-color 0.4s ease;
+  margin: 0;
+}
+
+/* MODO CLARO (Predeterminado) */
+:root {
+  /* Fondos Generales */
+  --bg-global: #f5f7fa;
+  --bg-panel: #ffffff;
+  
+  /* Textos Generales */
+  --text-principal: #0f172a;
+  --text-secundario: #64748b;
+  --border-color: #e2e8f0;
+
+  /* Barra Lateral */
+  --sidebar-bg: #1e1e2f;
+  --sidebar-text: #a0a0b4;
+  --sidebar-border: #2a2a3c;
+  --sidebar-hover-bg: #2a2a3c;
+  --sidebar-hover-text: #ffffff;
+  
+  /* Variables del Imán Deslizante (Modo Claro) */
+  --sidebar-active-text: #ffffff;
+  --sidebar-indicator: #6366f1;
+  --sidebar-indicator-border: transparent;
+  --sidebar-indicator-shadow: none;
+
+  --sidebar-header-text: #ffffff;
+
+  /* Logo */
+  --logo-bg: #6366f1;
+  --logo-color: #ffffff;
+  --logo-shadow: none;
+
+  /* Botón Soporte / Tema */
+  --btn-soporte-bg: rgba(255, 255, 255, 0.05);
+  --btn-soporte-text: #ffffff;
+  --btn-soporte-border: transparent;
+  --btn-soporte-hover-bg: rgba(255, 255, 255, 0.1);
+  --btn-soporte-hover-text: #ffffff;
+}
+
+/* MODO OSCURO */
+[data-theme="dark"] {
+  /* Fondos Generales */
+  --bg-global: #0a0f1e;
+  --bg-panel: #111827;
+  
+  /* Textos Generales */
+  --text-principal: #ffffff;
+  --text-secundario: #94a3b8;
+  --border-color: rgba(0, 212, 255, 0.15);
+
+  /* Barra Lateral */
+  --sidebar-bg: #0a0f1e;
+  --sidebar-text: #94a3b8;
+  --sidebar-border: rgba(0, 212, 255, 0.15);
+  --sidebar-hover-bg: rgba(255, 107, 0, 0.08);
+  --sidebar-hover-text: #ff6b00;
+  
+  --sidebar-active-text: #ff6b00; 
+  --sidebar-indicator: rgba(255, 107, 0, 0.25); 
+  --sidebar-indicator-border: 1px solid rgba(255, 107, 0, 0.4); 
+  --sidebar-indicator-shadow: 0 0 10px rgba(255, 107, 0, 0.2);
+  --sidebar-header-text: #ffffff;
+
+  /* Logo Neón */
+  --logo-bg: #00d4ff;
+  --logo-color: #0a0f1e;
+  --logo-shadow: 0 0 12px rgba(0, 212, 255, 0.6);
+
+  /* Botón Soporte / Tema Neón */
+  --btn-soporte-bg: rgba(255, 107, 0, 0.1);
+  --btn-soporte-text: #ff6b00;
+  --btn-soporte-border: rgba(255, 107, 0, 0.3);
+  --btn-soporte-hover-bg: #ff6b00;
+  --btn-soporte-hover-text: #ffffff;
+}
+
+/* ==========================================================================
+   COMPONENTES GLOBALES: TOAST NOTIFICATION (FRIOCHECK PRO - NEÓN)
+   ========================================================================== */
+.toast-notification {
+  position: fixed;
+  bottom: 40px; 
+  left: 50%; 
+  transform: translateX(-50%) translateY(150px); 
+  background-color: #111827 !important; /* Fondo oscuro elegante */
+  border-radius: 10px !important; 
+  border: 2px solid #10b981 !important; /* Borde éxito */
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.4), 0 10px 25px rgba(0, 0, 0, 0.6) !important; 
+  display: flex;
+  align-items: center;
+  /* 👇 AQUÍ FORZAMOS EL GROSOR (PADDING) 👇 */
+  padding: 18px 32px !important; 
+  z-index: 100000; 
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease, border-color 0.3s, box-shadow 0.3s;
+  gap: 18px !important; 
+  min-width: max-content; /* Evita que el texto se aplaste */
+}
+
+/* Estado visible */
+.toast-notification.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* Borde y sombra roja para Errores */
+.toast-notification.error {
+  border-color: #ef4444 !important; 
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.5), 0 10px 25px rgba(0, 0, 0, 0.6) !important; 
+}
+
+/* Icono de Éxito (Cuadradito verde con check blanco) */
+.toast-icon {
+  background-color: #10b981 !important; 
+  color: #ffffff !important; 
+  border-radius: 6px !important; 
+  width: 32px !important;  
+  height: 32px !important; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px !important; 
+  font-weight: 900 !important;
+  flex-shrink: 0; 
+}
+
+/* 👇 EL CAMBIO: Icono de Error (Solo la X roja, sin fondo, tamaño perfecto) 👇 */
+.toast-notification.error .toast-icon {
+  background-color: transparent !important; /* Sin caja de fondo */
+  color: #ef4444 !important; /* X color rojo */
+  font-size: 30px !important; /* Tamaño grande para que destaque */
+  width: auto !important; /* Quitamos el ancho de caja */
+  height: auto !important; /* Quitamos el alto de caja */
+  line-height: 1 !important; 
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Texto del mensaje */
+.toast-text {
+  color: #ffffff !important;
+  font-size: 1.1rem !important; 
+  font-weight: 600 !important;
+  margin: 0 !important;
+  letter-spacing: 0.3px !important;
+  line-height: 1.4 !important;
+}

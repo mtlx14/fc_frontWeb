@@ -1,0 +1,113 @@
+<div class="login-wrapper">
+  <div class="login-left">
+    <div class="brand">
+      <div class="brand-icon">⬡</div>
+      <span class="brand-name">Biometría</span>
+    </div>
+    <h1>Bienvenido</h1>
+    <p class="subtitle">Plataforma de trazabilidad NFC para gestión de activos en terreno.</p>
+  </div>
+  <div class="login-right">
+    <div class="login-card">
+      <h2>Iniciar Sesión</h2>
+      <p class="card-subtitle">Ingresa tus credenciales para continuar</p>
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" placeholder="usuario@empresa.cl" [(ngModel)]="correo" />
+      </div>
+      
+      <div class="form-group">
+        <label>Contraseña</label>
+        <div style="position: relative;">
+          <input [type]="mostrarContrasena ? 'text' : 'password'" placeholder="••••••••" [(ngModel)]="contrasena" (keyup.enter)="ingresar()" style="padding-right: 40px;" />
+          
+          <span (click)="mostrarContrasena = !mostrarContrasena" 
+                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; user-select: none; display: flex; align-items: center; justify-content: center;" 
+                title="Mostrar/Ocultar contraseña">
+            
+            <svg *ngIf="mostrarContrasena" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+
+            <svg *ngIf="!mostrarContrasena" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+
+          </span>
+        </div>
+      </div>
+      <a class="forgot" (click)="abrirModalRecuperar()">¿Olvidaste tu contraseña?</a>
+      
+      <p class="error-msg" *ngIf="error">{{ error }}</p>
+      
+      <button class="btn-login" (click)="ingresar()" [disabled]="cargando">
+        <span *ngIf="!cargando">Ingresar</span>
+        <div *ngIf="cargando" class="spinner-container">
+          <span class="spinner"></span>
+          <span>Ingresando...</span>
+        </div>
+      </button>
+      <p class="support">¿Problemas para ingresar?
+        <a (click)="abrirModalSoporte()">Contactar soporte</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="mostrarModalRecuperar">
+  <div class="modal">
+    <h3>Recuperar Contraseña</h3>
+    <p>Ingresa tu correo corporativo y te enviaremos las instrucciones.</p>
+
+    <div *ngIf="!mensajeRecuperar">
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" placeholder="usuario@empresa.cl" [(ngModel)]="correoRecuperar" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancelar" (click)="cerrarModalRecuperar()">Cancelar</button>
+        <button class="btn-guardar" (click)="enviarRecuperar()">Enviar instrucciones</button>
+      </div>
+    </div>
+
+    <div *ngIf="mensajeRecuperar" class="mensaje-exito">
+      <div class="icono-check">✔</div>
+      <p>{{ mensajeRecuperar }}</p>
+      <button class="btn-guardar" (click)="cerrarModalRecuperar()">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="mostrarModalSoporte">
+  <div class="modal">
+    <h3>Contactar Soporte</h3>
+    <p>Completa el formulario y nos pondremos en contacto contigo a la brevedad.</p>
+
+    <div *ngIf="!mensajeEnviado">
+      <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" placeholder="Juan Martínez" [(ngModel)]="nombreSoporte" />
+      </div>
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" placeholder="usuario@empresa.cl" [(ngModel)]="correoSoporte" />
+      </div>
+      <div class="form-group">
+        <label>Describe tu problema</label>
+        <textarea placeholder="Explica brevemente el problema que tienes..." [(ngModel)]="mensajeSoporte"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancelar" (click)="cerrarModalSoporte()">Cancelar</button>
+        <button class="btn-guardar" (click)="enviarSoporte()">Enviar mensaje</button>
+      </div>
+    </div>
+
+    <div *ngIf="mensajeEnviado" class="mensaje-exito">
+      <div class="icono-check">✔</div>
+      <p>Tu mensaje fue enviado. El equipo de soporte se pondrá en contacto contigo pronto.</p>
+      <button class="btn-guardar" (click)="cerrarModalSoporte()">Cerrar</button>
+    </div>
+  </div>
+</div>

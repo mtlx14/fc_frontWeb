@@ -1,0 +1,266 @@
+<div class="page-wrapper" style="margin-left: 260px;">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <div>
+        <h1>Gestión de Usuarios</h1>
+        <span class="subtitle">Panel de Administración</span>
+      </div>
+    </div>
+    
+    <div class="topbar-right">
+      <div class="notifications-container">
+        <button class="btn-bell" (click)="toggleNotificaciones()">
+          🔔
+          <span class="badge-red" *ngIf="notificacionesNoLeidas > 0">{{ notificacionesNoLeidas }}</span>
+        </button>
+
+        <div class="notifications-dropdown" *ngIf="mostrarNotificaciones">
+          <div class="dropdown-header">
+            <h4>Notificaciones</h4>
+            <button class="btn-clear" (click)="marcarComoLeidas()">Marcar leídas</button>
+          </div>
+          <div class="dropdown-body">
+            <div class="notification-item" *ngFor="let notif of notificaciones" [class.unread]="!notif.leida">
+              <div class="notif-icon">{{ notif.icono }}</div>
+              <div class="notif-content">
+                <p class="notif-text">{{ notif.mensaje }}</p>
+                <span class="notif-time">{{ notif.tiempo }}</span>
+              </div>
+            </div>
+            <div class="notification-empty" *ngIf="notificaciones.length === 0">
+              No tienes notificaciones nuevas
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-logout" (click)="cerrarSesion()">↪ Cerrar Sesión</button>
+    </div>
+  </header>
+  
+  <main class="main-content">
+
+    <div class="section-header">
+      <div>
+        <h2>Usuarios del Sistema</h2>
+        <p>Administra los usuarios del sistema y sus permisos</p>
+      </div>
+      <button class="btn-nuevo" (click)="abrirModal()">+ Nuevo Usuario</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(99, 102, 241, 0.15); color: #6366f1;">👥</div>
+        <div>
+          <span class="stat-value">{{ totalUsuariosCount || 0 }}</span> <span class="stat-label">Total</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">👑</div>
+        <div>
+          <span class="stat-value">{{ totalSuperAdminsCount || 0 }}</span> <span class="stat-label">Super Admins</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;">🛡️</div>
+        <div>
+          <span class="stat-value">{{ totalAdministradoresCount || 0 }}</span> <span class="stat-label">Admins</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(236, 72, 153, 0.15); color: #ec4899;">👁️</div>
+        <div>
+          <span class="stat-value">{{ totalSupervisoresCount || 0 }}</span> <span class="stat-label">Supervisores</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6;">💼</div>
+        <div>
+          <span class="stat-value">{{ totalVendedoresCount || 0 }}</span> <span class="stat-label">Vendedores</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(249, 115, 22, 0.15); color: #f97316;">🏢</div>
+        <div>
+          <span class="stat-value">{{ totalClientesCount || 0 }}</span> <span class="stat-label">Clientes</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(234, 179, 8, 0.15); color: #eab308;">🔧</div>
+        <div>
+          <span class="stat-value">{{ totalTecnicosCount || 0 }}</span> <span class="stat-label">Técnicos</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(34, 197, 94, 0.15); color: #22c55e;">🚚</div>
+        <div>
+          <span class="stat-value">{{ totalTransportistasCount || 0 }}</span> <span class="stat-label">Transporte</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <input type="text" placeholder="🔍 Buscar usuario..." class="search-input" [(ngModel)]="busqueda" />
+      <select class="filter-select" [(ngModel)]="filtroPerfil" title="Filtrar por perfil de usuario">
+        <option value="">Todos los perfiles</option>
+        <option>Super Admin</option>
+        <option>Administrador</option>
+        <option>Supervisor</option>
+        <option>Vendedor</option>
+        <option>Técnico</option>
+        <option>Transportista</option>
+        <option>Cliente</option>
+      </select>
+      <select class="filter-select" [(ngModel)]="filtroEstado" title="Filtrar por estado del usuario">
+        <option value="">Todos los estados</option>
+        <option>Activo</option>
+        <option>Inactivo</option>
+      </select>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>USUARIO</th>
+            <th>PERFIL</th>
+            <th>CORREO</th>
+            <th>ÚLTIMO ACCESO</th>
+            <th>ESTADO</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of usuariosPagina; let i = index">
+            <td>
+              <div class="user-info">
+                <div class="avatar {{ u.color }}">{{ u.iniciales }}</div>
+                <span>{{ u.nombre }}</span>
+              </div>
+            </td>
+            <td><span class="badge-role {{ perfilClass(u.perfil) }}">{{ u.perfil }}</span></td>
+            <td>{{ u.correo }}</td>
+            <td>{{ u.acceso }}</td>
+            <td><span class="badge {{ u.estado === 'Activo' ? 'green' : 'red' }}">{{ u.estado }}</span></td>
+            <td class="actions">
+              <button class="btn-edit" (click)="abrirModalEditar(u)">✏ Editar</button>
+              <button class="btn-delete" (click)="eliminarUsuario(u)">🗑</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <div class="table-empty" *ngIf="usuariosFiltrados.length === 0">
+        <p>No se encontraron usuarios.</p>
+      </div>
+
+      <div class="table-footer">
+        <span>Mostrando {{ usuariosPagina.length }} de {{ usuariosFiltrados.length }} usuarios</span>
+        <div class="pagination">
+          <button (click)="paginaAnterior()" [disabled]="usuariosFiltrados.length === 0">‹</button>
+          <span>Página {{ paginaActual }} de {{ totalPaginas }}</span>
+          <button (click)="paginaSiguiente()" [disabled]="usuariosFiltrados.length === 0">›</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="modal-overlay" *ngIf="mostrarModal">
+  <div class="modal">
+    <h3>Nuevo Usuario</h3>
+    <p>Completa los datos del nuevo usuario</p>
+
+    <div class="form-group" *ngIf="esSuperAdmin">
+      <label>Asignar Empresa (Tenant) *</label>
+      <select [(ngModel)]="nuevoUsuario.empresa" title="Seleccionar empresa">
+        <option value="">Selecciona una empresa</option>
+        <option *ngFor="let emp of empresasDisponibles" [value]="emp.id">
+          {{ emp.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Nombre completo</label>
+      <input type="text" placeholder="Ej: Juan Martínez" [(ngModel)]="nuevoUsuario.nombre" />
+    </div>
+    <div class="form-group">
+      <label>Perfil</label>
+      <select [(ngModel)]="nuevoUsuario.perfil" title="Seleccionar perfil del usuario">
+        <option value="">Seleccionar perfil</option>
+        <option>Super Admin</option>
+        <option>Administrador</option>
+        <option>Supervisor</option>
+        <option>Vendedor</option>
+        <option>Técnico</option>
+        <option>Transportista</option>
+        <option>Cliente</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Correo electrónico</label>
+      <input type="email" placeholder="usuario@empresa.cl" [(ngModel)]="nuevoUsuario.correo" />
+    </div>
+    <div class="form-group">
+      <label>Estado</label>
+      <select [(ngModel)]="nuevoUsuario.estado" title="Seleccionar estado del usuario">
+        <option>Activo</option>
+        <option>Inactivo</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
+      <button class="btn-guardar" (click)="guardarUsuario()">Guardar Usuario</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="mostrarModalEditar">
+  <div class="modal">
+    <h3>Editar Usuario</h3>
+    <p>Modifica los datos del usuario</p>
+    <div class="form-group">
+      <label>Nombre completo</label>
+      <input type="text" placeholder="Ej: Juan Martínez" [(ngModel)]="usuarioEditando.nombre" />
+    </div>
+    <div class="form-group">
+      <label>Perfil</label>
+      <select [(ngModel)]="usuarioEditando.perfil" title="Seleccionar perfil del usuario">
+        <option>Super Admin</option>
+        <option>Administrador</option>
+        <option>Supervisor</option>
+        <option>Vendedor</option>
+        <option>Técnico</option>
+        <option>Transportista</option>
+        <option>Cliente</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Correo electrónico</label>
+      <input type="email" placeholder="usuario@empresa.cl" [(ngModel)]="usuarioEditando.correo" />
+    </div>
+    <div class="form-group">
+      <label>Estado</label>
+      <select [(ngModel)]="usuarioEditando.estado" title="Seleccionar estado del usuario">
+        <option>Activo</option>
+        <option>Inactivo</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancelar" (click)="cerrarModalEditar()">Cancelar</button>
+      <button class="btn-guardar" (click)="guardarEdicion()">Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-notification" [ngClass]="{'show': toastActivo, 'error': toastEsError}">
+  <div class="toast-icon">
+    <span *ngIf="!toastEsError">✔</span>
+    <span *ngIf="toastEsError">✖</span>
+  </div>
+  <div class="toast-text">{{ toastMensaje }}</div>
+</div>

@@ -1,0 +1,162 @@
+<div class="page-wrapper" style="margin-left: 260px;">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div>
+        <h1>Gestión de Tickets</h1>
+        <span class="subtitle">Panel de Administración</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="notifications-container">
+        <button class="btn-bell" (click)="toggleNotificaciones()">
+          🔔 <span class="badge-red" *ngIf="notificacionesNoLeidas > 0">{{ notificacionesNoLeidas }}</span>
+        </button>
+        <div class="notifications-dropdown" *ngIf="mostrarNotificaciones">
+          <div class="dropdown-header">
+            <h4>Notificaciones</h4>
+            <button class="btn-clear" (click)="marcarComoLeidas()">Marcar leídas</button>
+          </div>
+          <div class="dropdown-body">
+            <div class="notification-item" *ngFor="let notif of notificaciones" [class.unread]="!notif.leida">
+              <div class="notif-icon">{{ notif.icono }}</div>
+              <div class="notif-content">
+                <p class="notif-text">{{ notif.mensaje }}</p>
+                <span class="notif-time">{{ notif.tiempo }}</span>
+              </div>
+            </div>
+            <div class="notification-empty" *ngIf="notificaciones.length === 0">No hay notificaciones</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-logout" (click)="cerrarSesion()">↪ Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="section-header">
+      <div>
+        <h2>Soporte y Mantenimiento</h2>
+        <p>Administra y da seguimiento a los tickets de soporte</p>
+      </div>
+      <button class="btn-nuevo" (click)="abrirModalNuevo()">+ Nuevo Ticket</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon red">🎫</div><div><span class="stat-value">{{ tickets.length }}</span><span class="stat-label">Total Tickets</span></div></div>
+      <div class="stat-card"><div class="stat-icon orange">🔓</div><div><span class="stat-value">{{ totalAbiertos }}</span><span class="stat-label">Abiertos</span></div></div>
+      <div class="stat-card"><div class="stat-icon yellow">⚙️</div><div><span class="stat-value">{{ totalEnProgreso }}</span><span class="stat-label">En Progreso</span></div></div>
+      <div class="stat-card"><div class="stat-icon green">✔</div><div><span class="stat-value">{{ totalCerrados }}</span><span class="stat-label">Cerrados</span></div></div>
+    </div>
+
+    <div class="filters">
+      <input type="text" placeholder="🔍 Buscar ticket..." class="search-input" [(ngModel)]="busqueda" />
+      <select class="filter-select" [(ngModel)]="filtroEstado"><option value="">Todos los estados</option><option>Abierto</option><option>En Progreso</option><option>Cerrado</option></select>
+      <select class="filter-select" [(ngModel)]="filtroPrioridad"><option value="">Todas las prioridades</option><option>Alta</option><option>Media</option><option>Baja</option></select>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead><tr><th>ID</th><th>TÍTULO</th><th>ACTIVO</th><th>TÉCNICO</th><th>PRIORIDAD</th><th>ESTADO</th><th>FECHA</th><th>ACCIONES</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let t of ticketsPagina; let i = index">
+            <td class="id-link">{{ t.id }}</td>
+            <td>{{ t.titulo }}</td>
+            <td>{{ t.activo }}</td>
+            <td>{{ t.tecnico }}</td>
+            <td><span class="badge {{ prioridadClass(t.prioridad) }}">{{ t.prioridad }}</span></td>
+            <td><span class="badge {{ estadoClass(t.estado) }}">{{ t.estado }}</span></td>
+            <td>{{ t.fecha }}</td>
+            <td class="actions">
+              <button class="btn-ver" (click)="verDetalle(t)">👁 Ver</button>
+              <button class="btn-delete" (click)="eliminarTicket(i)">🗑</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="table-footer">
+        <span>Mostrando {{ ticketsPagina.length }} de {{ ticketsFiltrados.length }}</span>
+        <div class="pagination">
+          <button (click)="paginaAnterior()">‹</button>
+          <span>Página {{ paginaActual }} de {{ totalPaginas }}</span>
+          <button (click)="paginaSiguiente()">›</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" *ngIf="mostrarModalNuevo">
+  <div class="modal">
+    <h3>Nuevo Ticket</h3>
+    <div class="form-group">
+      <label>Título del problema *</label>
+      <input type="text" [(ngModel)]="nuevoTicket.titulo" placeholder="Ej: Falla eléctrica" />
+    </div>
+    <div class="form-group">
+      <label>ID del Activo *</label>
+      <input type="text" [(ngModel)]="nuevoTicket.activo" placeholder="Ej: ACT-001" />
+    </div>
+    <div class="form-group">
+      <label>Técnico asignado *</label>
+      <select [(ngModel)]="nuevoTicket.tecnico">
+        <option value="">Seleccionar técnico</option>
+        <option *ngFor="let t of tecnicosDisponibles" [value]="t.nombre">
+          {{ t.nombre }}
+        </option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label>Tipo de Falla *</label>
+      <select [(ngModel)]="nuevoTicket.tipoFalla">
+        <option value="">Seleccionar tipo</option>
+        <option value="Electrica">Eléctrica</option>
+        <option value="Mecanica">Mecánica</option>
+        <option value="Refrigeracion">Refrigeración</option>
+        <option value="Estetica">Estética / Estructura</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Prioridad *</label>
+      <select [(ngModel)]="nuevoTicket.prioridad">
+        <option value="">Seleccionar prioridad</option><option>Alta</option><option>Media</option><option>Baja</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Descripción</label><textarea [(ngModel)]="nuevoTicket.descripcion"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancelar" (click)="cerrarModalNuevo()">Cancelar</button>
+      <button class="btn-guardar" (click)="guardarTicket()">Crear Ticket</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="mostrarModalDetalle && ticketSeleccionado">
+  <div class="modal">
+    <div class="detalle-header">
+      <div><h3>{{ ticketSeleccionado.id }}</h3><p>{{ ticketSeleccionado.titulo }}</p></div>
+      <span class="badge {{ estadoClass(ticketSeleccionado.estado) }}">{{ ticketSeleccionado.estado }}</span>
+    </div>
+    <div class="detalle-info">
+      <div class="detalle-item"><span class="detalle-label">Activo</span><span>{{ ticketSeleccionado.activo }}</span></div>
+      <div class="detalle-item"><span class="detalle-label">Técnico</span><span>{{ ticketSeleccionado.tecnico }}</span></div>
+      <div class="detalle-item"><span class="detalle-label">Prioridad</span><span class="badge {{ prioridadClass(ticketSeleccionado.prioridad) }}">{{ ticketSeleccionado.prioridad }}</span></div>
+      <div class="detalle-item"><span class="detalle-label">Fecha</span><span>{{ ticketSeleccionado.fecha }}</span></div>
+    </div>
+    <div class="form-group" style="margin-top: 16px;"><span class="detalle-label">Descripción</span><p class="detalle-descripcion">{{ ticketSeleccionado.descripcion }}</p></div>
+    <div class="detalle-acciones">
+      <button class="btn-reasignar" (click)="reasignarTecnico(ticketSeleccionado)">👷 Reasignar</button>
+      <button class="btn-progreso" (click)="cambiarEstado(ticketSeleccionado, 'En Progreso')" *ngIf="ticketSeleccionado.estado === 'Abierto'">⚙️ En Progreso</button>
+      <button class="btn-cerrar-ticket" (click)="cambiarEstado(ticketSeleccionado, 'Cerrado')" *ngIf="ticketSeleccionado.estado !== 'Cerrado'">✔ Cerrar</button>
+    </div>
+    <div class="modal-actions"><button class="btn-cancelar" (click)="cerrarDetalle()">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="toast-notification" [ngClass]="{'show': toastActivo, 'error': toastEsError}">
+  <div class="toast-icon">
+    <span *ngIf="!toastEsError">✔</span>
+    <span *ngIf="toastEsError">✖</span>
+  </div>
+  <div class="toast-text">{{ toastMensaje }}</div>
+</div>

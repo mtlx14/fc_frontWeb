@@ -1,0 +1,69 @@
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="brand-icon">⬡</div>
+    <h2>BA FrioCheck</h2>
+  </div>
+
+  <nav class="sidebar-nav" #navBox>
+    <div class="active-indicator" 
+         [style.transform]="'translateY(' + indicatorTop + 'px)'" 
+         [style.height.px]="indicatorHeight">
+    </div>
+
+    <a routerLink="/dashboard" 
+       routerLinkActive="active" 
+       class="nav-item" 
+       (click)="moverIndicadorClick($event)">
+      <span class="icon">⊞</span> 
+      <h3 class="text">Dashboard</h3>
+    </a>
+    
+    <a routerLink="/gestion-activos" 
+       routerLinkActive="active" 
+       class="nav-item" 
+       (click)="moverIndicadorClick($event)">
+      <span class="icon">❄️</span> 
+      <h3 class="text">Activos</h3>
+    </a>
+
+    <a routerLink="/gestion-usuarios" 
+       routerLinkActive="active" 
+       class="nav-item" 
+       (click)="moverIndicadorClick($event)">
+      <span class="icon">👥</span> 
+      <h3 class="text">Usuarios</h3>
+    </a>
+    
+    <a routerLink="/mapa-activos" 
+       routerLinkActive="active" 
+       class="nav-item" 
+       (click)="moverIndicadorClick($event)">
+      <span class="icon">🗺</span> 
+      <h3 class="text">Mapa Activos</h3>
+    </a>
+    
+    <a routerLink="/tickets" 
+       routerLinkActive="active" 
+       class="nav-item" 
+       (click)="moverIndicadorClick($event)">
+      <span class="icon">🎫</span> 
+      <h3 class="text">Tickets</h3>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    
+    <button class="nav-item theme-btn" (click)="toggleTheme()">
+      <span class="icon" *ngIf="temaActual === 'light'">🌙</span>
+      <span class="text" *ngIf="temaActual === 'light'">Modo Oscuro</span>
+      
+      <span class="icon" *ngIf="temaActual === 'dark'">☀️</span>
+      <span class="text" *ngIf="temaActual === 'dark'">Modo Claro</span>
+    </button>
+
+    <a href="mailto:soporte@biometriaaplicada.cl" class="nav-item support-btn">
+      <span class="icon">🎧</span> 
+      <span class="text">Soporte TI</span>
+    </a>
+  </div>
+</aside>
